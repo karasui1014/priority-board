@@ -437,7 +437,7 @@ main {
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .view-title { font-size: 16px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 5px; }
-.view-lead { font-size: 12px; color: var(--text-faint); line-height: 1.7; margin-bottom: 20px; }
+.view-lead { font-size: 12.5px; color: var(--text-dim); line-height: 1.7; margin-bottom: 20px; }
 
 .empty-note {
   margin-top: 22px; padding: 22px 18px;
@@ -459,7 +459,7 @@ main {
 }
 
 .axis-label {
-  font-size: 9.5px; font-weight: 500; color: var(--text-faint);
+  font-size: 10px; font-weight: 600; color: var(--text-dim);
   letter-spacing: .1em; white-space: nowrap;
 }
 .axis-y-top    { grid-area: 1 / 2 / 2 / 3; text-align: center; }
@@ -546,7 +546,7 @@ main {
   width: max-content; max-width: 33%;
   border-radius: var(--r-sm);
   color: var(--ink);
-  font-weight: 600; line-height: 1.32; text-align: center; letter-spacing: .005em;
+  font-weight: 700; line-height: 1.34; text-align: center; letter-spacing: .01em;
   /* 上辺のわずかな明かりで立体を出す。グラデーションは使わない */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .3),
@@ -561,16 +561,16 @@ main {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow: hidden; overflow-wrap: anywhere;
 }
-.pin-due { font-size: 8.5px; font-weight: 600; opacity: .62; letter-spacing: .02em; }
+.pin-due { font-size: 9px; font-weight: 700; opacity: .82; letter-spacing: .02em; }
 
 .pin-work    { background: var(--pin-work); }
 .pin-private { background: var(--pin-private); }
 
-.e1 { font-size: 9px;    padding: 4px 8px;  }
-.e2 { font-size: 9.5px;  padding: 5px 9px;  }
-.e3 { font-size: 10px;   padding: 6px 10px; }
-.e4 { font-size: 11px;   padding: 7px 11px; }
-.e5 { font-size: 12px;   padding: 8px 12px; }
+.e1 { font-size: 10px;   padding: 4px 8px;  }
+.e2 { font-size: 10.5px; padding: 5px 9px;  }
+.e3 { font-size: 11px;   padding: 6px 10px; }
+.e4 { font-size: 12px;   padding: 7px 11px; }
+.e5 { font-size: 13px;   padding: 8px 12px; }
 
 /* 並べきれないときの逃がし方は2段階。
    1段目は名前を1行にして締切の字を落とす（幅は保つので名前はだいたい読める）。
@@ -632,7 +632,7 @@ main {
 
 .board-tip {
   margin-top: 18px;
-  font-size: 11px; color: var(--text-faint); text-align: center; line-height: 1.9;
+  font-size: 11.5px; color: var(--text-dim); text-align: center; line-height: 1.9;
   letter-spacing: .02em;
 }
 .board-tip strong { color: var(--text-dim); font-weight: 600; }
@@ -666,8 +666,8 @@ main {
 .today-item.cat-private::before, .task-row.cat-private::before { background: var(--private); }
 
 .today-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
-.today-title { font-size: 14.5px; font-weight: 600; line-height: 1.45; letter-spacing: -.005em; }
-.today-meta { font-size: 11px; color: var(--text-faint); letter-spacing: .01em; }
+.today-title { font-size: 15.5px; font-weight: 700; line-height: 1.45; letter-spacing: -.005em; }
+.today-meta { font-size: 11.5px; color: var(--text-dim); letter-spacing: .01em; }
 
 .check {
   width: 24px; height: 24px; flex-shrink: 0;
@@ -713,14 +713,14 @@ main {
 .task-row.is-done .task-title { text-decoration: line-through; }
 
 .task-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.task-title { font-size: 13.5px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
-.task-meta { font-size: 10.5px; color: var(--text-faint); letter-spacing: .01em; }
+.task-title { font-size: 14.5px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.task-meta { font-size: 11.5px; color: var(--text-dim); letter-spacing: .01em; }
 
 /* スコアは数字が揃うようにして、色は乗せない */
 .task-score {
   flex-shrink: 0; min-width: 26px;
   text-align: right;
-  font-size: 12.5px; font-weight: 600; color: var(--text-faint);
+  font-size: 13.5px; font-weight: 700; color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   letter-spacing: .01em;
 }
@@ -1030,12 +1030,12 @@ input[type="range"]::-moz-range-thumb {
   .q-hint { display: block; font-size: 10px; }
 
   /* 盤面が大きくなるぶん、玉の字も上げる */
-  .e1 { font-size: 10.5px; padding: 5px 9px;  }
-  .e2 { font-size: 11px;   padding: 5px 10px; }
-  .e3 { font-size: 11.5px; padding: 6px 11px; }
-  .e4 { font-size: 12.5px; padding: 7px 12px; }
-  .e5 { font-size: 13.5px; padding: 9px 14px; }
-  .pin-due { font-size: 9.5px; }
+  .e1 { font-size: 11.5px; padding: 5px 10px; }
+  .e2 { font-size: 12px;   padding: 5px 11px; }
+  .e3 { font-size: 12.5px; padding: 6px 12px; }
+  .e4 { font-size: 13.5px; padding: 8px 13px; }
+  .e5 { font-size: 15px;   padding: 9px 15px; }
+  .pin-due { font-size: 10.5px; }
 
   .sheet {
     left: 50%; right: auto; bottom: 0;
@@ -1088,9 +1088,9 @@ input[type="range"]::-moz-range-thumb {
 
   /* 右側は行を詰めて一覧性を上げる */
   .today-item { padding: 13px 14px; }
-  .today-title { font-size: 13.5px; }
+  .today-title { font-size: 14.5px; }
   .task-row { padding: 11px 13px; }
-  .task-title { font-size: 13px; }
+  .task-title { font-size: 14px; }
 
   .fab { right: 30px; bottom: 30px; }
   .toast { bottom: 32px; left: auto; right: 100px; transform: translate(0, 10px); }
