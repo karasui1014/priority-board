@@ -38,6 +38,7 @@
     bindSheet();
     bindSettings();
     bindLook();
+    bindForceUpdate();
     bindResize();
 
     $('#optShowDone').checked = !!Store.options.showDone;
@@ -535,6 +536,45 @@
 
   function openSettings() {
     showSheet($('#settingsSheet'));
+    showVersion();
+  }
+
+  /* ---------- バージョンの確認と入れ直し ---------- */
+
+  /* いま端末が実際に読み込んでいる版を出す。
+   * 「更新したのに変わらない」の切り分けがこれ一つで済む */
+  async function showVersion() {
+    const el = $('#appVersion');
+    if (!('caches' in window)) { el.textContent = 'この端末では確認できません'; return; }
+    try {
+      const keys = (await caches.keys()).filter(k => k.startsWith('priority-board-'));
+      el.textContent = keys.length
+        ? `この端末が読み込んでいる版：${keys.join('、')}`
+        : '保存された版はありません（毎回サーバーから取得します）';
+    } catch (e) {
+      el.textContent = '';
+    }
+  }
+
+  function bindForceUpdate() {
+    $('#btnForceUpdate').addEventListener('click', async () => {
+      if (!confirm('アプリ本体を最新版に入れ直します。\nタスクと見た目の設定はそのまま残ります。')) return;
+      toast('入れ直しています…');
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {
+        console.warn('入れ直しに失敗しました', e);
+      }
+      /* キャッシュを経由せず取り直すため、印を付けて読み込み直す */
+      location.replace(location.pathname + '?u=' + Date.now());
+    });
   }
 
   /* ---------- シート共通 ---------- */

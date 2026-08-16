@@ -264,6 +264,18 @@
   </div>
 
   <div class="set-section">
+    <h3>バージョン</h3>
+    <p class="set-note">
+      更新したはずの変更が見えないときは、端末に古い版が残っています。
+      下のボタンで入れ直せます。<strong>タスクや設定は消えません。</strong>
+    </p>
+    <p class="set-hint" id="appVersion">確認中…</p>
+    <div class="set-buttons">
+      <button type="button" id="btnForceUpdate" class="btn btn-ghost">最新版に入れ直す</button>
+    </div>
+  </div>
+
+  <div class="set-section">
     <h3>データの消去</h3>
     <p class="set-note">完了済みだけを消すか、すべて消すか選べます。元に戻せません。</p>
     <div class="set-buttons">
@@ -286,7 +298,12 @@
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        /* 開くたびに新しい版が出ていないか見に行く。
+           これがないと、端末に古い版が居座ったままになることがある */
+        reg.update();
+        setInterval(() => reg.update(), 60 * 60 * 1000);
+      }).catch(() => {});
     });
     /* 新しい版が入ったら一度だけ読み直す。古い画面が residual に残らないように */
     let reloading = false;
