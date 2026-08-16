@@ -52,8 +52,8 @@
   --line: #2b3440;
   --border: #232b35;
   --text: #eaeef4;
-  --text-dim: #99a4b3;
-  --text-faint: #67717f;
+  --text-dim: #a7b2c0;
+  --text-faint: #808b99;
   --ink: #0a0d11;
   --work: #6f9bfa;          --pin-work: #6f9bfa;
   --private: #3ed3bf;       --pin-private: #45d6c4;
@@ -82,11 +82,11 @@
   --line: #dde2ea;
   --border: #e6eaf1;
   --text: #10151d;
-  --text-dim: #5b6473;
-  --text-faint: #8b94a3;
+  --text-dim: #4a5462;
+  --text-faint: #6b7482;
   --ink: #ffffff;
-  --work: #3f74d8;          --pin-work: #3f74d8;
-  --private: #0d9c8d;       --pin-private: #0d9c8d;
+  --work: #2f5fc0;          --pin-work: #2f5fc0;
+  --private: #097064;       --pin-private: #097064;
   --accent: #6a5ae0;
   --warm: #b8770f;          --warm-rgb: 184, 119, 15;
   --danger: #cf4446;        --danger-rgb: 207, 68, 70;
@@ -112,8 +112,8 @@
   --line: #333a46;
   --border: #282e38;
   --text: #e8ebf0;
-  --text-dim: #9aa3b2;
-  --text-faint: #6b7484;
+  --text-dim: #a8b1bf;
+  --text-faint: #848d9c;
   --ink: #14161c;
   --work: #e2a13c;          --pin-work: #e8ad4e;
   --private: #4bb3c4;       --pin-private: #63bccc;
@@ -142,8 +142,8 @@
   --line: #204a63;
   --border: #17394e;
   --text: #e2f1f8;
-  --text-dim: #8db2c4;
-  --text-faint: #5d8095;
+  --text-dim: #9cc0d1;
+  --text-faint: #7598ac;
   --ink: #04121b;
   --work: #4aa8e0;          --pin-work: #5cb5e8;
   --private: #3fd2a8;       --pin-private: #4ddab2;
@@ -172,11 +172,11 @@
   --line: #eecdd7;
   --border: #f4dde4;
   --text: #2f1e27;
-  --text-dim: #7a5f6c;
-  --text-faint: #a68e99;
+  --text-dim: #664d59;
+  --text-faint: #856b77;
   --ink: #ffffff;
-  --work: #6a58cf;          --pin-work: #6f5dd4;
-  --private: #d16386;       --pin-private: #d4688b;
+  --work: #6350cb;          --pin-work: #6350cb;
+  --private: #b04466;       --pin-private: #b04466;
   --accent: #d16386;
   --warm: #b06f1f;          --warm-rgb: 176, 111, 31;
   --danger: #c93f4e;        --danger-rgb: 201, 63, 78;
@@ -202,8 +202,8 @@
   --line: #2d4a37;
   --border: #22392b;
   --text: #e6f0e8;
-  --text-dim: #98b2a0;
-  --text-faint: #6a8373;
+  --text-dim: #a7c0af;
+  --text-faint: #839c8c;
   --ink: #0a120e;
   --work: #7fb069;          --pin-work: #8dbb77;
   --private: #d9a441;       --pin-private: #dfae52;
@@ -232,8 +232,8 @@
   --line: #3f2069;
   --border: #2c174a;
   --text: #f1e8ff;
-  --text-dim: #ae99cf;
-  --text-faint: #7b689e;
+  --text-dim: #bda9db;
+  --text-faint: #9584b6;
   --ink: #0a0514;
   --work: #4de2f0;          --pin-work: #5ce6f4;
   --private: #ff5fc8;       --pin-private: #ff6ecd;
@@ -329,9 +329,10 @@ body.has-bg .view-lead,
 body.has-bg .empty-note,
 body.has-bg .done-wrap summary {
   text-shadow:
-    0 0 7px rgba(var(--bg-rgb), .95),
-    0 0 3px rgba(var(--bg-rgb), .95),
-    0 1px 2px rgba(var(--bg-rgb), .8);
+    0 0 10px rgba(var(--bg-rgb), 1),
+    0 0 5px rgba(var(--bg-rgb), 1),
+    0 0 2px rgba(var(--bg-rgb), 1),
+    0 1px 2px rgba(var(--bg-rgb), .9);
 }
 /* 写真の上では薄い文字がさらに沈むので、一段濃い色に上げる */
 body.has-bg .axis-label,
@@ -492,17 +493,17 @@ main {
   display: flex; flex-direction: column; gap: 2px;
   pointer-events: none;
 }
-/* 玉が上に乗ることは避けられないので、象限名は読ませる文字ではなく
-   透かしの強さに留める。どの区画かは背景の色味で分かる */
+/* 玉が上に乗ることはあるが、読めない濃さまで落とさない。
+   薄くしすぎると「かすれている」ように見えてしまう */
 .q-name {
-  font-size: 10px; font-weight: 600; color: var(--text-faint);
-  letter-spacing: .09em; opacity: .62;
+  font-size: 10.5px; font-weight: 700; color: var(--text-dim);
+  letter-spacing: .09em;
 }
 /* 説明文は玉とぶつかりやすいので、盤面が大きい画面でだけ出す */
 .q-hint {
   display: none;
-  font-size: 10px; color: var(--text-faint); line-height: 1.45;
-  letter-spacing: .02em; opacity: .62;
+  font-size: 10px; font-weight: 500; color: var(--text-faint); line-height: 1.45;
+  letter-spacing: .02em;
 }
 
 .q-plan  { background: var(--q-plan-bg); }
@@ -632,7 +633,7 @@ main {
 
 .board-tip {
   margin-top: 18px;
-  font-size: 11.5px; color: var(--text-dim); text-align: center; line-height: 1.9;
+  font-size: 12px; font-weight: 500; color: var(--text-dim); text-align: center; line-height: 1.9;
   letter-spacing: .02em;
 }
 .board-tip strong { color: var(--text-dim); font-weight: 600; }
