@@ -25,8 +25,7 @@ const Look = (() => {
     title: '',      // 空ならもとの「優先順位ボード」
     tagline: '',    // 空ならもとの「いま、なにをやるべきか」
     bg: null,       // 背景写真（データURL）
-    bgDim: 55,      // 背景にかぶせる地色の濃さ（%）。濃くするほど字が読みやすい
-    bgBlur: 0,      // 背景のぼかし（px）
+    bgBlur: 0,      // 背景のぼかし（px）。盤面やカードは常に不透明なので、調整はこれだけでよい
     logo: null,     // ロゴ画像（データURL）
   };
 
@@ -48,7 +47,14 @@ const Look = (() => {
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) look = Object.assign({}, DEFAULTS, JSON.parse(raw));
+      if (raw) {
+        const saved = JSON.parse(raw);
+        /* 使わなくなった項目を引きずらないよう、今ある項目だけを拾う */
+        look = Object.assign({}, DEFAULTS);
+        Object.keys(DEFAULTS).forEach(k => {
+          if (saved[k] !== undefined) look[k] = saved[k];
+        });
+      }
     } catch (e) {
       console.warn('見た目の設定を読めませんでした', e);
     }
@@ -72,7 +78,6 @@ const Look = (() => {
   function apply() {
     const root = document.documentElement;
     root.setAttribute('data-theme', look.theme);
-    root.style.setProperty('--bg-dim', (look.bgDim / 100).toFixed(2));
     root.style.setProperty('--bg-blur', look.bgBlur + 'px');
 
     /* スマホの上下のバーの色もテーマに合わせる */

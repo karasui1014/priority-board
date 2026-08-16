@@ -359,13 +359,10 @@
     $('#btnLogoClear').addEventListener('click', () => { Look.set({ logo: null }); updateLookUI(); toast('アイコンを戻しました'); });
     $('#btnBgClear').addEventListener('click', () => { Look.set({ bg: null }); updateLookUI(); toast('背景を消しました'); });
 
-    $('#fBgDim').addEventListener('input', e => {
-      Look.set({ bgDim: Number(e.target.value) });
-      $('#oBgDim').textContent = e.target.value + '%';
-    });
     $('#fBgBlur').addEventListener('input', e => {
-      Look.set({ bgBlur: Number(e.target.value) });
-      $('#oBgBlur').textContent = e.target.value + 'px';
+      const v = Number(e.target.value);
+      Look.set({ bgBlur: v });
+      $('#oBgBlur').textContent = v ? v + 'px' : 'なし';
     });
 
     $('#btnLookReset').addEventListener('click', () => {
@@ -464,10 +461,8 @@
     $('#btnBgClear').hidden = !v.bg;
 
     $('#bgAdjust').hidden = !v.bg;
-    $('#fBgDim').value = String(v.bgDim);
     $('#fBgBlur').value = String(v.bgBlur);
-    $('#oBgDim').textContent = v.bgDim + '%';
-    $('#oBgBlur').textContent = v.bgBlur + 'px';
+    $('#oBgBlur').textContent = v.bgBlur ? v.bgBlur + 'px' : 'なし';
     $('#bgSize').textContent = v.bg ? `保存サイズ 約${Look.sizeKB(v.bg)}KB` : '';
 
     markActiveTheme();
