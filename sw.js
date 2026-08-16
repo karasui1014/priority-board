@@ -2,7 +2,7 @@
 'use strict';
 
 /* 中身を更新したらこの番号を上げる。古いキャッシュは activate で捨てられる */
-const CACHE = 'priority-board-v5';
+const CACHE = 'priority-board-v6';
 const ASSETS = [
   './',
   './index.html',
