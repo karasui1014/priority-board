@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>優先順位ボード — 今やるべきことが一目でわかる</title>
+<meta name="description" content="緊急度×重要度の4象限にタスクを配置して、今やるべきことを可視化。仕事もプライベートもひとつの盤面で。端末内保存・オフライン動作。">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="優先順位ボード">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 自分の写真を敷く層。設定していないときは非表示 -->
+<div id="bgLayer" class="bg-layer" aria-hidden="true"></div>
+
+<!-- ============ ヘッダー ============ -->
+<header class="app-header">
+  <div class="header-row">
+    <div class="logo-block">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35"
+             stroke-linecap="round" focusable="false">
+          <rect x="2.6" y="2.6" width="14.8" height="14.8" rx="3.6"/>
+          <path d="M10 2.6v14.8M2.6 10h14.8" opacity=".5"/>
+          <circle cx="13.9" cy="6.1" r="1.9" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="app-title">優先順位ボード</h1>
+        <p class="app-tagline">いま、なにをやるべきか</p>
+      </div>
+    </div>
+    <button id="btnSettings" class="icon-btn" aria-label="設定とデータ管理">⚙</button>
+  </div>
+
+  <div class="filter-row" role="group" aria-label="カテゴリで絞り込み">
+    <button class="chip is-active" data-filter="all">すべて</button>
+    <button class="chip" data-filter="work"><span class="dot dot-work"></span>仕事</button>
+    <button class="chip" data-filter="private"><span class="dot dot-private"></span>私生活</button>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" role="tab" data-view="board" aria-selected="true">盤面</button>
+    <button class="tab" role="tab" data-view="today" aria-selected="false">今日の3つ</button>
+    <button class="tab" role="tab" data-view="list" aria-selected="false">一覧</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ 盤面ビュー ============ -->
+  <section id="viewBoard" class="view is-active">
+    <div class="board-wrap">
+      <div class="axis-label axis-y-top">重要度 高</div>
+      <div class="axis-label axis-y-bottom">重要度 低</div>
+      <div class="axis-label axis-x-left">緊急度 低</div>
+      <div class="axis-label axis-x-right">緊急度 高</div>
+
+      <div id="board" class="board" aria-label="優先順位マトリクス">
+        <!-- 象限の色は角丸で切り抜く。玉は切り抜かない層に置いて端でも欠けないようにする -->
+        <div class="board-surface">
+          <div class="quadrant q-plan">
+            <span class="q-name">計画してやる</span>
+            <span class="q-hint">大事だがまだ急がない</span>
+          </div>
+          <div class="quadrant q-now">
+            <span class="q-name">今すぐやる</span>
+            <span class="q-hint">大事で急ぎ</span>
+          </div>
+          <div class="quadrant q-drop">
+            <span class="q-name">やらない</span>
+            <span class="q-hint">手放す勇気</span>
+          </div>
+          <div class="quadrant q-quick">
+            <span class="q-name">サッと片付ける</span>
+            <span class="q-hint">急ぎだが軽い</span>
+          </div>
+          <div class="grid-line grid-v"></div>
+          <div class="grid-line grid-h"></div>
+        </div>
+        <div id="pins" class="pins"></div>
+      </div>
+    </div>
+
+    <p id="boardEmpty" class="empty-note">
+      まだタスクがありません。右下の <strong>＋</strong> から追加してみてください。
+    </p>
+    <p class="board-tip">タスクは<strong>ドラッグで移動</strong>、<strong>タップで詳細</strong>。玉の大きさは所要時間です。</p>
+  </section>
+
+  <!-- ============ 今日の3つビュー ============ -->
+  <section id="viewToday" class="view">
+    <h2 class="view-title">今日やる3つ</h2>
+    <p class="view-lead">盤面の右上（重要かつ急ぎ）から自動で選ばれます。迷ったらここだけ見ればOKです。</p>
+    <ol id="todayList" class="today-list"></ol>
+    <p id="todayEmpty" class="empty-note">対象のタスクがありません。</p>
+  </section>
+
+  <!-- ============ 一覧ビュー ============ -->
+  <section id="viewList" class="view">
+    <h2 class="view-title">すべてのタスク</h2>
+    <p class="view-lead">優先度スコア順に並びます。</p>
+    <ul id="taskList" class="task-list"></ul>
+    <p id="listEmpty" class="empty-note">タスクがありません。</p>
+
+    <details id="doneWrap" class="done-wrap">
+      <summary>完了したタスク（<span id="doneCount">0</span>）</summary>
+      <ul id="doneList" class="task-list is-done"></ul>
+    </details>
+  </section>
+
+</main>
+
+<button id="btnAdd" class="fab" aria-label="タスクを追加">＋</button>
+
+<!-- ============ タスク編集シート ============ -->
+<div id="sheetBackdrop" class="backdrop" hidden></div>
+
+<div id="taskSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-handle"></div>
+  <h2 id="sheetTitle" class="sheet-title">タスクを追加</h2>
+
+  <form id="taskForm">
+    <label class="field">
+      <span class="field-label">やること</span>
+      <input type="text" id="fTitle" maxlength="120" placeholder="例：企画書の下書きを出す" required autocomplete="off">
+    </label>
+
+    <div class="field">
+      <span class="field-label">カテゴリ</span>
+      <div class="seg" role="group">
+        <button type="button" class="seg-btn is-active" data-cat="work"><span class="dot dot-work"></span>仕事</button>
+        <button type="button" class="seg-btn" data-cat="private"><span class="dot dot-private"></span>私生活</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">重要度 <output id="oImportance" class="field-val">大事</output></span>
+      <input type="range" id="fImportance" min="0" max="100" step="1" value="65">
+      <div class="range-ticks"><span>低い</span><span>ふつう</span><span>超大事</span></div>
+    </div>
+
+    <label class="field">
+      <span class="field-label">締切（任意）</span>
+      <input type="date" id="fDue">
+      <span class="field-help">締切を入れると、日が近づくほど自動で緊急度が上がります。</span>
+    </label>
+
+    <div class="field" id="urgencyField">
+      <span class="field-label">
+        緊急度 <output id="oUrgency" class="field-val">ふつう</output>
+        <span id="autoBadge" class="auto-badge" hidden>締切から自動</span>
+      </span>
+      <input type="range" id="fUrgency" min="0" max="100" step="1" value="50">
+      <div class="range-ticks"><span>急がない</span><span>ふつう</span><span>今すぐ</span></div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">所要時間</span>
+      <div class="seg seg-effort" role="group">
+        <button type="button" class="seg-btn" data-effort="1">15分</button>
+        <button type="button" class="seg-btn" data-effort="2">30分</button>
+        <button type="button" class="seg-btn is-active" data-effort="3">1時間</button>
+        <button type="button" class="seg-btn" data-effort="4">半日</button>
+        <button type="button" class="seg-btn" data-effort="5">1日〜</button>
+      </div>
+    </div>
+
+    <label class="field">
+      <span class="field-label">メモ（任意）</span>
+      <textarea id="fMemo" rows="2" maxlength="500" placeholder="補足があれば"></textarea>
+    </label>
+
+    <div class="sheet-actions">
+      <button type="button" id="btnDelete" class="btn btn-danger" hidden>削除</button>
+      <button type="button" id="btnComplete" class="btn btn-ghost" hidden>完了にする</button>
+      <button type="button" id="btnCancel" class="btn btn-ghost">キャンセル</button>
+      <button type="submit" id="btnSave" class="btn btn-primary">追加する</button>
+    </div>
+  </form>
+</div>
+
+<!-- ============ 設定シート ============ -->
+<div id="settingsSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+  <div class="sheet-handle"></div>
+  <h2 id="setTitle" class="sheet-title">設定とデータ</h2>
+
+  <div class="set-section">
+    <h3>デザイン</h3>
+    <p class="set-note">7つの中から選べます。切り替えるとすぐ反映されます。</p>
+    <div id="themeGrid" class="theme-grid" role="group" aria-label="デザインを選ぶ"></div>
+  </div>
+
+  <div class="set-section">
+    <h3>自分のページにする</h3>
+    <p class="set-note">名前も写真も自由に変えられます。画像はこの端末の中だけに保存されます。</p>
+
+    <label class="field">
+      <span class="field-label">タイトル</span>
+      <input type="text" id="fLookTitle" maxlength="24" placeholder="優先順位ボード" autocomplete="off">
+    </label>
+
+    <label class="field">
+      <span class="field-label">ひとこと</span>
+      <input type="text" id="fLookTagline" maxlength="40" placeholder="いま、なにをやるべきか" autocomplete="off">
+    </label>
+
+    <div class="field">
+      <span class="field-label">アイコン画像</span>
+      <div class="pick-row">
+        <button type="button" id="btnLogo" class="pick">＋ 画像を選ぶ</button>
+        <button type="button" id="btnLogoClear" class="pick-clear" aria-label="アイコン画像を消す">✕</button>
+      </div>
+      <input type="file" id="fileLogo" accept="image/*" hidden>
+    </div>
+
+    <div class="field">
+      <span class="field-label">背景写真</span>
+      <div class="pick-row">
+        <button type="button" id="btnBg" class="pick">＋ 画像を選ぶ</button>
+        <button type="button" id="btnBgClear" class="pick-clear" aria-label="背景写真を消す">✕</button>
+      </div>
+      <input type="file" id="fileBg" accept="image/*" hidden>
+      <p class="set-hint" id="bgSize"></p>
+    </div>
+
+    <div class="field" id="bgAdjust" hidden>
+      <span class="field-label">背景のなじませ具合 <output id="oBgDim" class="field-val"></output></span>
+      <input type="range" id="fBgDim" min="20" max="95" step="1" value="74">
+      <div class="range-ticks"><span>写真をはっきり</span><span>字を読みやすく</span></div>
+
+      <span class="field-label" style="margin-top:12px">背景のぼかし <output id="oBgBlur" class="field-val"></output></span>
+      <input type="range" id="fBgBlur" min="0" max="16" step="1" value="0">
+      <div class="range-ticks"><span>くっきり</span><span>ぼかす</span></div>
+    </div>
+
+    <div class="set-buttons">
+      <button type="button" id="btnLookReset" class="btn btn-ghost">見た目を初期に戻す</button>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <h3>バックアップ</h3>
+    <p class="set-note">データはこの端末の中だけに保存されます。機種変更や念のための保管にはファイル書き出しをお使いください。</p>
+    <div class="set-buttons">
+      <button type="button" id="btnExport" class="btn btn-ghost">JSONで書き出す</button>
+      <button type="button" id="btnImport" class="btn btn-ghost">JSONを読み込む</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <h3>表示</h3>
+    <label class="switch-row">
+      <input type="checkbox" id="optShowDone">
+      <span>完了タスクを盤面にも残す</span>
+    </label>
+  </div>
+
+  <div class="set-section">
+    <h3>データの消去</h3>
+    <p class="set-note">完了済みだけを消すか、すべて消すか選べます。元に戻せません。</p>
+    <div class="set-buttons">
+      <button type="button" id="btnClearDone" class="btn btn-ghost">完了タスクを消す</button>
+      <button type="button" id="btnClearAll" class="btn btn-danger">すべて消す</button>
+    </div>
+  </div>
+
+  <div class="sheet-actions">
+    <button type="button" id="btnSetClose" class="btn btn-primary">閉じる</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="look.js"></script>
+<script src="store.js"></script>
+<script src="matrix.js"></script>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+    /* 新しい版が入ったら一度だけ読み直す。古い画面が residual に残らないように */
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+  }
+</script>
+</body>
+</html>
